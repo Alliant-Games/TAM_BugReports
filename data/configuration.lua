@@ -17,6 +17,8 @@ config.githubEnabled = false -- Should we create a github issue when a user subm
 
 config.discordEnabled = true -- Should we send a Discord embed via webhook when a user submits a bug report?
 
+config.clickupEnabled = false -- Should we create a ClickUp task when a user submits a bug report?
+
 config.embedConfig = {
     username = "TAM_BugReports", -- The bots username
     logo = "https://raw.githubusercontent.com/ThreeAmigosModding/ThreeAmigosModding/refs/heads/main/img/tam_logo_1k.png" -- Direct image link to the bots profile picture.
