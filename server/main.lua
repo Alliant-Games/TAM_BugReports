@@ -8,6 +8,8 @@ local convars = {
     githubRepo = GetConvar("tamReports:githubRepo", "NO_REPO"),
     githubOrg = GetConvar("tamReports:githubOrg", "NO_ORG"),
     discordWebhook = GetConvar("tamReports:discordWebhook", "NO_WEBHOOK_URL"),
+    clickupToken = GetConvar("tamReports:clickupToken", "NO_TOKEN"),
+    clickupListId = GetConvar("tamReports:clickupListId", "NO_LIST_ID"),
 }
 local rateLimit = false
 
@@ -31,6 +33,29 @@ local function createGitHubIssue(data)
     end, 'POST', json.encode(issueData), {
         ['Content-Type'] = 'application/json',
         ['Authorization'] = ('token %s'):format(convars.githubToken),
+    })
+end
+
+--- sends a task to a specific ClickUp list
+---@param data dataProps
+local function createClickUpTask(data)
+    local url = ("https://api.clickup.com/api/v2/list/%s/task"):format(convars.clickupListId)
+
+    local description = ("**Reported By**: %s | %s\n**Bug Description**: %s\n**Type**: %s\n**Severity**: %s\n**Expected Result**: %s\n**Actual Result**: %s\n**Steps to reproduce**: %s\n**Player Coords**: %s\n**Timestamp**: %s\n**In-game Time**: %s"):format(data.author, data.identifier, data.title, data.type, data.severity, data.expectedResult, data.actualResult, data.reproduce, data.coords, data.timeStamp, data.time)
+
+    local taskData = {
+        name = data.title,
+        description = description,
+        tags = { "type: " .. data.type:lower(), "severity: " .. data.severity:lower() } -- Set type and severity as tags
+    }
+
+    PerformHttpRequest(url, function(statusCode)
+        if statusCode ~= 200 then
+            lib.print.error(locale("failed_clickup"):format(statusCode))
+        end
+    end, 'POST', json.encode(taskData), {
+        ['Content-Type'] = 'application/json',
+        ['Authorization'] = convars.clickupToken,
     })
 end
 
@@ -131,6 +156,10 @@ lib.callback.register("tam_bugReports:sendReport", function(source, data)
 
     if Config.githubEnabled then
         createGitHubIssue(data)
+    end
+
+    if Config.clickupEnabled then
+        createClickUpTask(data)
     end
 
     if Config.loggerEnabled then
