@@ -46,7 +46,7 @@ local function createClickUpTask(data)
     local taskData = {
         name = data.title,
         description = description,
-        tags = { "type: " .. data.type:lower(), "severity: " .. data.severity:lower() } -- Set type and severity as tags
+        tags = { data.type:lower(), data.severity:lower() } -- Set type and severity as tags
     }
 
     PerformHttpRequest(url, function(statusCode)
